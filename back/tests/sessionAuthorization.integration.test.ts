@@ -10,6 +10,9 @@ const { getConnection } = require("../db") as { getConnection: () => Promise<Poo
 const { createToken } = require("../modules/auth/auth.tokens") as {
   createToken: (payload: Record<string, unknown>) => string;
 };
+const jwt = require("jsonwebtoken") as {
+  sign: (payload: Record<string, unknown>, secret: string, options: { expiresIn: string }) => string;
+};
 
 // A restricted test route exercises the real middleware without changing product policy.
 const restrictedApp = express();
@@ -42,6 +45,19 @@ test("un admin recibe 403 en una ruta reservada a owner", async () => {
   const token = await login(await seedTenantAndUser());
   const response = await request(restrictedApp).get("/owner-only").set("Authorization", `Bearer ${token}`);
   expect(response.status).toBe(403);
+});
+
+test("un JWT firmado pero caducado no alcanza la consulta de sesión", async () => {
+  const user = await seedTenantAndUser();
+  const token = jwt.sign(
+    { id: user.userId, tenant_id: user.tenantId, session_version: 0 },
+    process.env.AUTH_SECRET as string,
+    { expiresIn: "-1s" },
+  );
+
+  const response = await request(app).get("/productos").set("Authorization", `Bearer ${token}`);
+  expect(response.status).toBe(401);
+  expect(response.body).toEqual({ error: "Token invalido" });
 });
 
 test.each(["usuario", "empresa"])("desactivar %s invalida la sesión abierta por cookie", async (target) => {

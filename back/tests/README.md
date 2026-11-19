@@ -74,9 +74,14 @@ UPDATE, ALTER y TRIGGER. No ejecutes dos suites contra esta base a la vez.
   y ventas cuando falla el movimiento; dos ventas HTTP de la ultima unidad;
   rechazo de productos y lotes ajenos, incluso enviando otro tenant en el body.
   Comprueba el estado persistido, incluida la ausencia de movimientos duplicados.
-- `sessionAuthorization.integration.test.ts`: rechazo por rol, desactivación de
-  usuario o empresa con sesión abierta por cookie, cambios de rol, combinaciones
-  usuario/tenant inválidas y `/auth/me` sin datos sensibles. Usa una ruta de
-  prueba exclusiva para owner porque varias rutas reales admiten owner y admin.
+- `sessionAuthorization.integration.test.ts`: rechazo por rol, JWT caducado,
+  desactivación de usuario o empresa con sesión abierta por cookie, cambios de
+  rol, combinaciones usuario/tenant inválidas y `/auth/me` sin datos sensibles.
+  Usa una ruta de prueba exclusiva para owner porque varias rutas reales admiten
+  owner y admin.
+
+Además, `inventorySafety.integration.test.ts` comprueba mediante las rutas
+reales que un vendedor no puede consultar, completar, anular ni devolver una
+venta creada por otro vendedor, y que esos rechazos no alteran el estado MySQL.
 
 Estas suites no verifican copias/restauracion, migraciones ni la interfaz.

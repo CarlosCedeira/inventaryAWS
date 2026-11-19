@@ -171,6 +171,7 @@ la misma petición.
 | Transacción de venta multilínea | `inventorySafety.integration.test.ts`: «una venta multilínea insuficiente…» | Comprueba rollback de cabecera, líneas, movimientos y stock. |
 | Concurrencia y stock no negativo | `inventorySafety.integration.test.ts`: «dos ventas HTTP simultáneas…» | Comprueba una última unidad y dos peticiones; no cubre otras cargas. |
 | Aislamiento cliente/producto por tenant | `inventorySafety.integration.test.ts`: «una venta no acepta cliente ni producto…» | Comprueba que ambos tenants quedan sin cambios. No cubre lotes con ID ajeno enviado directamente porque la API no recibe lote al crear. |
+| Alcance de ventas de vendedor | `inventorySafety.integration.test.ts`: «un vendedor no puede consultar ni cambiar…» | Un segundo vendedor del mismo tenant recibe `404` al consultar, completar, anular o devolver una venta ajena; se compara el snapshot MySQL previo y posterior. |
 | FEFO y snapshots de IVA | `sales.integration.test.ts`: «confirmar venta crea cabecera…» | Comprueba dos lotes por caducidad, dos salidas, importes y detalle. |
 | Anulación única y reposición | `sales.integration.test.ts`: «confirmar venta crea…» | Comprueba reposición, logística y segunda anulación `409`. |
 | Devoluciones acumuladas | `sales.integration.test.ts`: «una venta admite devoluciones…» | Comprueba parcial, exceso acumulado `409`, devolución total y stock restaurado. |

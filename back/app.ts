@@ -1,11 +1,31 @@
-const express = require("express");
-require("tsx/cjs/api").register();
+interface AppRequest {
+  headers: { cookie?: string; origin?: string };
+  method: string;
+}
+
+interface AppResponse {
+  status: (statusCode: number) => AppResponse;
+  json: (body: unknown) => AppResponse;
+}
+
+type Next = () => void;
+type Middleware = (req: AppRequest, res: AppResponse, next: Next) => unknown;
+interface App {
+  use: (...handlers: unknown[]) => App;
+  listen: (port: number, host: string, callback: () => void) => Server;
+}
+interface Server {
+  closeAllConnections: () => void;
+  close: (callback: (error?: Error) => void) => void;
+}
+
+const express = require("express") as (() => App) & { json: () => Middleware };
 const helmet = require("helmet");
 const cors = require("cors");
-const { loginLimiter } = require("./middleware/rateLimit");
-const { requestContext } = require("./middleware/requestContext");
-const { errorHandler } = require("./middleware/errorHandler");
-const { COOKIE_NAME } = require("./modules/auth/auth.cookies");
+const { loginLimiter } = require("./middleware/rateLimit") as { loginLimiter: Middleware };
+const { requestContext } = require("./middleware/requestContext") as { requestContext: Middleware };
+const { errorHandler } = require("./middleware/errorHandler") as { errorHandler: unknown };
+const { COOKIE_NAME } = require("./modules/auth/auth.cookies") as { COOKIE_NAME: string };
 
 const app = express();
 
@@ -17,13 +37,13 @@ const allowedOrigins = corsOriginConfig
   .map((origin) => origin.trim())
   .filter(Boolean);
 app.use(cors({
-  origin(origin, callback) {
+  origin(origin: string | undefined, callback: (error: Error | null, allowed?: boolean) => void) {
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
     return callback(new Error("Origen no permitido por CORS"));
   },
   credentials: true,
 }));
-app.use((req, res, next) => {
+app.use((req: AppRequest, res: AppResponse, next: Next) => {
   const usesSessionCookie = (req.headers.cookie || "").includes(`${COOKIE_NAME}=`);
   const isStateChangingMethod = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method);
 
@@ -53,4 +73,4 @@ app.use("/clientes", require("./modules/clients/clients.routes"));
 app.use("/usuarios", require("./modules/users/users.routes"));
 app.use(errorHandler);
 
-module.exports = app;
+export = app;

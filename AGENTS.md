@@ -40,7 +40,7 @@ Desde `back`:
 
 ```powershell
 npm install
-node server.js
+npm start
 npm test
 npm run typecheck:tests
 npm run test:integration:auth
@@ -72,7 +72,7 @@ comprobación hasta restaurar o sustituir esa suite.
 - El backend mezcla CommonJS JavaScript y TypeScript; sigue las extensiones y
   estilo del módulo que edites. El flujo habitual es rutas → controlador →
   servicio → modelo, aunque algunos módulos pequeños lo compactan.
-- Las consultas MySQL usan el pool de `back/db.js`, sentencias parametrizadas y
+- Las consultas MySQL usan el pool de `back/db.ts`, sentencias parametrizadas y
   siempre liberan la conexión; las operaciones de stock y ventas usan
   transacciones cuando cambian varias entidades.
 - `tenant_id` procede de `requireAuth`, no del cuerpo ni de parámetros enviados

@@ -136,3 +136,50 @@ test("una venta no acepta cliente ni producto de otro tenant y no modifica ningÃ
   expect(await snapshot(current.tenantId)).toEqual(currentBefore);
   expect(await snapshot(other.tenantId)).toEqual(otherBefore);
 });
+
+test("un vendedor no puede consultar ni cambiar una venta creada por otro vendedor", async () => {
+  const owner = await fixture("owner-ventas-ajenas@demo.com", 2, "Alcance vendedor");
+  const connection = await getConnection();
+  let sellerOneId: number;
+  try {
+    const bcrypt = require("bcrypt") as { hash: (value: string, rounds: number) => Promise<string> };
+    const passwordHash = await bcrypt.hash("password-vendedor", 10);
+    const [first] = await connection.execute<ResultSetHeader>(
+      "INSERT INTO usuarios (tenant_id, nombre, email, password_hash, rol, activo) VALUES (?, 'Vendedor uno', 'vendedor-uno@demo.com', ?, 'vendedor', TRUE)",
+      [owner.tenantId, passwordHash],
+    );
+    const [second] = await connection.execute<ResultSetHeader>(
+      "INSERT INTO usuarios (tenant_id, nombre, email, password_hash, rol, activo) VALUES (?, 'Vendedor dos', 'vendedor-dos@demo.com', ?, 'vendedor', TRUE)",
+      [owner.tenantId, passwordHash],
+    );
+    sellerOneId = first.insertId;
+    await connection.execute("UPDATE clientes SET usuario_id = ? WHERE id = ? AND tenant_id = ?", [sellerOneId, owner.clientId, owner.tenantId]);
+  } finally {
+    connection.release();
+  }
+
+  const [sellerOneLogin, sellerTwoLogin] = await Promise.all([
+    request(app).post("/auth/login").send({ email: "vendedor-uno@demo.com", password: "password-vendedor" }),
+    request(app).post("/auth/login").send({ email: "vendedor-dos@demo.com", password: "password-vendedor" }),
+  ]);
+  expect(sellerOneLogin.status).toBe(200);
+  expect(sellerTwoLogin.status).toBe(200);
+  const sellerOneToken = sellerOneLogin.body.token as string;
+  const sellerTwoToken = sellerTwoLogin.body.token as string;
+  const sale = await request(app).post("/ventas").set("Authorization", `Bearer ${sellerOneToken}`).send({
+    cliente_id: owner.clientId, referencia: "SOLO-PROPIA", lineas: [{ producto_id: owner.productId, cantidad: 1 }],
+  });
+  expect(sale.status).toBe(201);
+
+  const before = await snapshot(owner.tenantId);
+  const forbiddenRequests = [
+    () => request(app).get(`/ventas/${sale.body.id}`).set("Authorization", `Bearer ${sellerTwoToken}`),
+    () => request(app).post(`/ventas/${sale.body.id}/completar`).set("Authorization", `Bearer ${sellerTwoToken}`),
+    () => request(app).post(`/ventas/${sale.body.id}/anular`).set("Authorization", `Bearer ${sellerTwoToken}`).send({ motivo: "No autorizada" }),
+    () => request(app).post(`/ventas/${sale.body.id}/devolver`).set("Authorization", `Bearer ${sellerTwoToken}`).send({
+      motivo: "No autorizada", lineas: [{ movimiento_id: sale.body.lineas[0].movements[0], cantidad: 1 }],
+    }),
+  ];
+  for (const forbiddenRequest of forbiddenRequests) expect((await forbiddenRequest()).status).toBe(404);
+  expect(await snapshot(owner.tenantId)).toEqual(before);
+});

@@ -11,7 +11,7 @@ El repositorio contiene una aplicacion full-stack en desarrollo:
 - `documentation/`: recursos de base de datos y documentacion auxiliar.
 - `arquitectura_flujos_invariantes_testing_md.md`: flujos funcionales, invariantes y pruebas manuales del nucleo de inventario.
 
-El README anterior describia principalmente una arquitectura Lambda/API Gateway. El codigo actual usa un servidor Express local en `back/server.js`, aunque el frontend puede apuntar a una URL remota mediante `VITE_API_URL`.
+El README anterior describia principalmente una arquitectura Lambda/API Gateway. El codigo actual usa un servidor Express local en `back/server.ts`, aunque el frontend puede apuntar a una URL remota mediante `VITE_API_URL`.
 
 ## Tecnologias
 
@@ -56,10 +56,10 @@ para relacionar su respuesta con los logs del servidor.
 ```text
 .
 |-- back/
-|   |-- db.js
-|   |-- server.js
+|   |-- db.ts
+|   |-- server.ts
 |   |-- middleware/
-|   |   `-- rateLimit.js
+|   |   `-- rateLimit.ts
 |   `-- modules/
 |       |-- auth/
 |       |-- inventory/
@@ -257,7 +257,7 @@ DB_PASSWORD=password
 AUTH_SECRET=change-me
 ```
 
-La conexion MySQL se configura en `back/db.js`.
+La conexion MySQL se configura en `back/db.ts`.
 
 ### Migraciones
 
@@ -294,7 +294,7 @@ Levantar backend:
 
 ```bash
 cd back
-node server.js
+npm start
 ```
 
 Levantar frontend:
