@@ -63,9 +63,6 @@ Las pruebas HTTP de `back` usan Jest/Supertest y MySQL real. Configura
 `back/.env.test` para la base exclusiva `inventario_test`; sus helpers crean,
 alteran y limpian tablas y datos. Nunca las ejecutes contra desarrollo o
 producción, y no ejecutes suites que comparten esa base en paralelo.
-`package.json` aún declara `test:integration:sql`, pero el archivo
-`tests/integration/mysql.test.ts` no existe en este árbol; no lo uses como
-comprobación hasta restaurar o sustituir esa suite.
 
 ## Convenciones y reglas críticas
 

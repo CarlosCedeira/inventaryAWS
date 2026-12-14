@@ -9,7 +9,6 @@
     "typecheck:tests": "tsc --project tsconfig.tests.json",
     "test:integration:sales": "jest --config jest.integration.config.js --runInBand tests/sales.integration.test.ts",
     "test:integration:safety": "jest --config jest.integration.config.js --runInBand tests/inventorySafety.integration.test.ts tests/sessionAuthorization.integration.test.ts",
-    "test:integration:sql": "tsx --test tests/integration/mysql.test.ts",
     "test:integration:auth": "jest --config jest.integration.config.js --runInBand"
   },
   "author": "",

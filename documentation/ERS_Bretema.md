@@ -180,7 +180,7 @@ No se han acordado todavía disponibilidad, tiempo máximo de respuesta, frecuen
 | RF-06 a RF-12 | `back/tests/products.integration.test.ts`, tests de validadores, versiones y conflictos; completar casos no cubiertos. |
 | RF-13 a RF-18 | Pruebas unitarias e integración de movimientos y ventas; completar recorrido manual. |
 | RF-19, RF-20 | `back/tests/sales.integration.test.ts` e `inventorySafety.integration.test.ts`; falta ampliar evidencia para dos vendedores y clientes antiguos sin asignación. |
-| RNF-01, RNF-02, aislamiento | `back/tests/inventorySafety.integration.test.ts` y `back/tests/integration/mysql.test.ts`; la primera cubre concurrencia, rollback y tenants con MySQL de pruebas. |
+| RNF-01, RNF-02, aislamiento | `back/tests/inventorySafety.integration.test.ts` cubre concurrencia, rollback y tenants con MySQL de pruebas. |
 | RNF-06 | Tests del frontend y recorrido manual documentado en los dispositivos acordados. |
 | RNF-08 a RNF-10 | Actas de prueba de migración, restauración y carga; todavía pendientes de aportar. |
 

@@ -7,12 +7,11 @@ cookie; Bearer se conserva únicamente para compatibilidad de pruebas.
 
 Las pruebas y sus helpers están escritos en TypeScript. Ejecuta
 `npm run typecheck:tests` desde `back` para comprobar sus tipos sin ejecutarlas.
-Las unitarias y la suite SQL usan `tsx` con `node:test`; las de HTTP usan
+Las unitarias usan `tsx` con `node:test`; las de HTTP usan
 Jest con `ts-jest`. El backend combina JavaScript y TypeScript: movimientos,
 el modelo, controlador y validadores de inventario, el modelo de ventas
 y el middleware de autenticacion estan en TypeScript. `typecheck:tests` comprueba
-todos los modulos TypeScript, los tipos compartidos y los tests. `app.js` registra
-`tsx` para cargar estos modulos desde las rutas y servicios CommonJS existentes.
+todos los modulos TypeScript, los tipos compartidos y los tests.
 
 1. Crea una base MySQL vacía llamada `inventario_test` y un usuario limitado a
    esa base, con permisos para crear tablas, consultar, insertar y borrar datos.
@@ -25,18 +24,16 @@ todos los modulos TypeScript, los tipos compartidos y los tests. `app.js` regist
 npm run test:integration:auth
 ```
 
-La suite usa Jest y Supertest. Supertest importa `app.js`, por lo que no abre
-el puerto HTTP. Antes de la primera prueba crea las tablas necesarias con
-`CREATE TABLE IF NOT EXISTS`, usando `fixtures/schema.sql`, basado en el esquema
-documentado en `documentation/Database/describedatabase.txt`. No modifica tablas
-ajenas a las pruebas ni crea la base de datos. La fixture si normaliza la columna
-de roles de usuarios existente mediante ALTER TABLE y UPDATE.
+El comando ejecuta en serie todas las suites HTTP/MySQL. Supertest importa la
+aplicación Express de `back/app.ts`. La configuración de Jest exige
+`DATABASE=inventario_test`. Reserva esa base exclusivamente para pruebas.
 
-Antes de cada prueba borra, en este orden, los movimientos,
-inventario, productos, categorías, usuarios y tenants de `inventario_test`.
-Después crea únicamente el tenant y el usuario que cada caso necesita.
-Al terminar limpia los datos y después cierra el pool, incluso si falla la limpieza.
-Las tablas se conservan vacías para la siguiente ejecución.
+Antes de la primera prueba de cada suite, el helper aplica `fixtures/schema.sql`
+a esa base. El SQL crea tablas, modifica columnas y claves, y actualiza datos
+existentes, incluidos roles de usuarios y estados de ventas. Antes de cada caso
+y al terminar la suite, el helper borra las filas de las tablas de pruebas,
+incluidas las de inventario, ventas, devoluciones, usuarios y tenants.
+Las tablas se conservan y el pool se cierra incluso si falla la limpieza.
 
 Los casos iniciales cubren login correcto, contraseña incorrecta, email que no
 existe, campos ausentes, usuario inactivo y tenant inactivo. También comprueban
@@ -54,9 +51,6 @@ tenant. Los movimientos son inmutables: no existen endpoints para editarlos ni
 eliminarlos, porque son la trazabilidad del inventario.
 
 `npm test` mantiene las pruebas unitarias existentes con `node:test`.
-`package.json` declara `npm run test:integration:sql`, pero su archivo objetivo
-`tests/integration/mysql.test.ts` no está presente en este árbol. Es una
-comprobación pendiente de reparar, no una suite ejecutable actual.
 
 ## Pruebas de cierre de inventario v1
 

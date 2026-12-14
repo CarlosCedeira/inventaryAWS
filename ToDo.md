@@ -53,7 +53,7 @@
 - [ ] Añadir pruebas de ciclo de vida de sesión: logout y expiración del JWT. La invalidación de tokens tras el restablecimiento de contraseña está cubierta.
 - [ ] Probar el rate limit de `/auth/login`: debe bloquear nuevos intentos al superar el límite y permitirlos de nuevo al acabar la ventana configurada.
 - [ ] Crear una suite que aplique todas las migraciones sobre una base vacía y compruebe claves, índices y restricciones de tenant resultantes.
-- [ ] Reparar o eliminar el script `npm run test:integration:sql`, cuyo archivo objetivo no existe actualmente.
+- [x] Retirado el script de la antigua suite SQL temporal (issue #4).
 - [ ] Ejecutar las suites de integración HTTP/MySQL con `inventario_test` antes de cada despliegue; deben ejecutarse en serie, nunca en paralelo.
 
 ### 1. Productos
