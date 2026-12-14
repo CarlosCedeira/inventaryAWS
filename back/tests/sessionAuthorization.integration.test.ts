@@ -98,11 +98,12 @@ test("/auth/me devuelve el rol actual y nunca datos sensibles", async () => {
 });
 
 test.each([
-  ["usuario inexistente", (user: SeededUser) => ({ id: user.userId + 10_000, tenant_id: user.tenantId, rol: "admin" })],
-  ["combinación de usuario y tenant incorrecta", (user: SeededUser) => ({ id: user.userId, tenant_id: user.tenantId + 10_000, rol: "admin" })],
-])("%s devuelve 401 aunque el JWT sea válido", async (_description, payloadFor) => {
+  ["usuario inexistente", (user: SeededUser) => ({ id: user.userId + 10_000, tenant_id: user.tenantId, session_version: 0 }), 401],
+  ["combinación de usuario y tenant incorrecta", (user: SeededUser) => ({ id: user.userId, tenant_id: user.tenantId + 10_000, session_version: 0 }), 401],
+  ["usuario y tenant correctos", (user: SeededUser) => ({ id: user.userId, tenant_id: user.tenantId, session_version: 0 }), 200],
+] as const)("%s usa la identidad y versión de sesión vigentes en MySQL", async (_description, payloadFor, expectedStatus) => {
   const user = await seedTenantAndUser();
   const token = createToken(payloadFor(user));
   const response = await request(app).get("/productos").set("Authorization", `Bearer ${token}`);
-  expect(response.status).toBe(401);
+  expect(response.status).toBe(expectedStatus);
 });
